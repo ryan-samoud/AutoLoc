@@ -4,10 +4,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.web.dto.ContratDTO;
+import tn.esprit.autoloc.web.dto.ContratMapper;
 import tn.esprit.autoloc.service.IContratService;
 
 import java.util.List;
@@ -18,21 +20,22 @@ import java.util.List;
 @RequestMapping("contrats")
 public class ContratController {
 
+    private final ContratMapper contratMapper;
     private final IContratService contratService;
 
     @Operation(summary = "Lister les contrats")
     @ApiResponse(responseCode = "200", description = "Liste des contrats")
     @GetMapping
-    public List<Contrat> findAll() {
-        return contratService.findAll();
+    public List<ContratDTO> findAll() {
+        return contratMapper.toDTOList(contratService.findAll());
     }
 
     @Operation(summary = "Consulter un contrat")
     @ApiResponse(responseCode = "200", description = "Contrat trouvé")
     @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     @GetMapping("/{id}")
-    public Contrat findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
-        return contratService.findById(id);
+    public ContratDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+        return contratMapper.toDTO(contratService.findById(id));
     }
 
     @Operation(summary = "Ajouter un contrat")
@@ -40,8 +43,8 @@ public class ContratController {
     @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant fourni")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Contrat create(@RequestBody Contrat contrat) { //NOSONAR
-        return contratService.create(contrat);
+    public ContratDTO create(@RequestBody @Valid ContratDTO contrat) {
+        return contratMapper.toDTO(contratService.create(contratMapper.fromDTO(contrat)));
     }
 
     @Operation(summary = "Modifier un contrat")
@@ -49,9 +52,9 @@ public class ContratController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     @PutMapping("/{id}")
-    public Contrat update(@Parameter(description = "Identifiant") @PathVariable Long id,
-                          @RequestBody Contrat contrat) { //NOSONAR
-        return contratService.update(id, contrat);
+    public ContratDTO update(@Parameter(description = "Identifiant") @PathVariable Long id,
+                             @RequestBody @Valid ContratDTO contrat) {
+        return contratMapper.toDTO(contratService.update(id, contratMapper.fromDTO(contrat)));
     }
 
     @Operation(summary = "Supprimer un contrat")
