@@ -8,6 +8,8 @@ import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultipleChoiceException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
@@ -24,6 +26,9 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
         super(repository);
         this.vehiculeServiceImpl = vehiculeServiceImpl;
         this.employeService = employeService;
+    }
+    private IAgenceRepository getRepository(){
+        return (IAgenceRepository) repository;
     }
 
     @Override
@@ -79,6 +84,27 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
         // 3. effectif = nombre réel d'employés de l'agence
         updated.setEffectif(updated.getEmployes().size());
         return repository.save(updated);
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        var list = getRepository().findByNom(nom);
+        if (list.isEmpty()){
+            throw new ResourceNotFoundException(getEntityName(), "Nom :", nom);
+        }
+        if (list.size() > 1){
+            throw new MultipleChoiceException(getEntityName(), "Nom :", nom);
+        }
+        return list.get(0);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Agence> findByAdresseContaining(String partie) {
+        if (!Utils.isNotEmpty(partie)) {
+            throw new IllegalArgumentException("la partie de l'adresse est vide");
+        }
+        return getRepository().findByAdresseContaining(partie.trim());
     }
 
     @Override

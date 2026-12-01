@@ -13,6 +13,8 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -30,6 +32,18 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         this.agenceRepository = agenceRepository;
         this.equipementRepository = equipementRepository;
         this.strategies = strategies;
+    }
+    private IVehiculeRepository getRepository() {
+        return (IVehiculeRepository) repository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vehicule> findByTarifMin(BigDecimal tarifMin) {
+        if (tarifMin == null || tarifMin.signum() < 0) {
+            throw new IllegalArgumentException("le tarif minimum doit etre positif ou nul");
+        }
+        return getRepository().findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMin);
     }
 
     @Override

@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import tn.esprit.autoloc.exception.ConflictException;
+import tn.esprit.autoloc.exception.MultipleChoiceException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.HashMap;
@@ -29,6 +31,21 @@ public class GlobalExceptionHandler {
             ResourceNotFoundException ex,
             HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MultipleChoiceException.class)
+    public ResponseEntity<ErrorResponse> handleMultipleChoices(
+            MultipleChoiceException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(Clock.systemUTC()),
+                HttpStatus.MULTIPLE_CHOICES.value(),
+                "Multiple Choices",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return new ResponseEntity<>(error, HttpStatus.MULTI_STATUS);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

@@ -100,4 +100,12 @@ public class AgenceController {
                         agenceMapper.fromDTO(request.agence()),
                         employeMapper.fromDTOList(request.employes())));
     }
+    @PostMapping("/findbynom")
+    public AgenceDTO findByNom(@RequestParam String nom) {
+        return agenceMapper.toDTO(agenceService.findByNom(nom));
+    }
+    @GetMapping("/recherche")
+    public List<AgenceDTO> findByAdresse(@RequestParam String adresse) {
+        return agenceMapper.toDTOList(agenceService.findByAdresseContaining(adresse));
+    }
 }

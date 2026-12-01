@@ -36,6 +36,10 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     public Agence findById(Long id) {
         return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("agence", id.toString()));
     }
+    @Override
+    public Agence findByNom(String nom) {
+        return null;
+    }
 
     @Override
     public List<Agence> findAll() {
@@ -71,6 +75,10 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     
     @Override
     public Agence ajouterEmployes(Long id, Agence agence, List<Employe> employes) {
+        throw new UnsupportedOperationException("Non supporté par BasicAgenceServiceImpl");
+    }
+    @Override
+    public List<Agence> findByAdresseContaining(String partie) {
         throw new UnsupportedOperationException("Non supporté par BasicAgenceServiceImpl");
     }
 }
