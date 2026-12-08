@@ -13,9 +13,13 @@ public interface IAgenceRepository extends JpaRepository<Agence, Long> {
     List<Agence> findByAdresseContaining(String adresse);
 
     @Query("""
-            select new tn.esprit.autoloc.autolocapi.repository.AgenceVehiculesDTO(a.id, a.nom, count(v))
-            from Agence a left join a.vehicules v
-            group by a.id, a.nom
-            """)
+        select new tn.esprit.autoloc.autolocapi.repository.AgenceVehiculesDTO(
+            a.id, a.nom, count(distinct v), a.effectif, count(distinct e))
+        from Agence a
+        left join a.vehicules v
+        left join a.employes e
+        group by a.id, a.nom, a.effectif
+        """)
     List<AgenceVehiculesDTO> findAgencesAvecNombreVehicules();
+
 }

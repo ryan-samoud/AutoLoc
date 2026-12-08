@@ -31,7 +31,7 @@ public class ClientDTO {
     @Size(max = 100, message = "L'email ne doit pas dépasser 100 caractères")
     private String email;
 
-    @Pattern(regexp = "^[0-9]{8}$", message = "Le téléphone doit contenir exactement 8 chiffres")
+    @Pattern(regexp = "^\\d{8}$", message = "Le téléphone doit contenir exactement 8 chiffres")
     private String telephone;
 
     @NotBlank(message = "Le numéro de permis est obligatoire")

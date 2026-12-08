@@ -74,4 +74,9 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         throw new UnsupportedOperationException("Use AgenceServiceImpl for this operation");
     }
 
+    @Override
+    public void checkEffectif() {
+        throw new UnsupportedOperationException("Use AgenceServiceImpl for this operation");
+    }
+
 }
